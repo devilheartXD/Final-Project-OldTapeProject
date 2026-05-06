@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLD TAPE — Executive Dashboard & Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0E0C06;--bg2:#1C1A10;--bg3:#252215;--bg4:#2E2A18;
+  --amber:#C8963E;--amberl:#E8B84B;--amberd:#8A6320;--amberdark:#4A3510;
+  --cream:#F2E2BC;--muted:#8A8070;--dim:#5A5448;
+  --border:#3A3420;--border2:#2A2615;
+  --blue:#4472C4;--green:#70AD47;--yellow:#FFD966;--red:#C00000;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-mono:'Courier Prime',monospace;
+  --font-serif:'DM Serif Display',serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--cream);font-family:var(--font-mono);overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");opacity:.5;mix-blend-mode:overlay}
+
+/* DASHBOARD */
+#dashboard-section{position:relative;width:100%;height:100vh;min-height:600px;overflow:hidden;display:flex;flex-direction:column}
+.dash-header{background:var(--bg);border-bottom:2px solid var(--amber);display:flex;align-items:center;padding:0 28px;height:58px;gap:18px;flex-shrink:0;position:relative}
+.dash-header::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--amberl),var(--amberd))}
+.dh-title{font-family:var(--font-display);font-size:28px;letter-spacing:0.15em;color:var(--cream)}
+.dh-title em{color:var(--amber);font-style:normal}
+.dh-sep{width:1px;height:26px;background:var(--border)}
+.dh-sub{font-size:8px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;line-height:1.5}
+.dh-right{margin-left:auto;display:flex;gap:20px;align-items:center}
+.dh-kpi{text-align:right}
+.dh-kpi-val{font-family:var(--font-display);font-size:19px;color:var(--amber);letter-spacing:0.06em}
+.dh-kpi-lab{font-size:7px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase}
+.dh-badge{font-size:7px;background:var(--amberdark);color:var(--amberl);padding:5px 10px;letter-spacing:0.1em;border:1px solid var(--amberd);text-transform:uppercase}
+.dash-body{flex:1;display:grid;grid-template-columns:240px 1fr 1fr 240px;grid-template-rows:1fr 1fr;gap:2px;background:var(--border2);overflow:hidden}
+.dash-cell{background:var(--bg2);display:flex;flex-direction:column;padding:14px 18px;position:relative;overflow:hidden}
+.dc-label{font-size:7px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.dc-label::before{content:'';width:14px;height:1px;background:var(--amber)}
+.dash-left{grid-row:1/3;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.dl-title{font-family:var(--font-display);font-size:13px;color:var(--amber);letter-spacing:0.15em;padding:14px 18px 8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.dl-title::before{content:'';width:3px;height:14px;background:var(--amber);flex-shrink:0}
+.donut-wrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative;padding:6px}
+.donut-center{position:absolute;text-align:center;pointer-events:none}
+.donut-center .big{font-family:var(--font-display);font-size:22px;color:var(--cream);letter-spacing:0.04em}
+.donut-center .sm{font-size:7px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px}
+.dash-legend{padding:0 14px 10px;display:flex;flex-direction:column;gap:4px}
+.dl-item{display:flex;align-items:center;gap:7px;font-size:8px}
+.dl-dot{width:7px;height:7px;border-radius:1px;flex-shrink:0}
+.dl-label{color:var(--muted);flex:1}
+.dl-val{color:var(--cream);font-family:var(--font-display);font-size:11px;letter-spacing:0.04em}
+.dl-pct{color:var(--dim);font-size:7px;width:30px;text-align:right}
+.dash-right{grid-row:1/3;background:var(--bg);border-left:1px solid var(--border);display:flex;flex-direction:column}
+.shot-row{display:flex;gap:3px;flex:1;padding:6px 14px;align-items:flex-end}
+.shot-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.shot-bars{flex:1;width:100%;display:flex;flex-direction:column-reverse;gap:1px;min-height:50px;position:relative}
+.shot-seg{width:100%}
+.shot-id{font-size:6px;color:var(--muted)}
+.shot-pct{font-family:var(--font-display);font-size:9px;color:var(--cream)}
+.shot-dot{width:5px;height:5px;border-radius:50%}
+.tpw{padding:8px 14px;border-top:1px solid var(--border2);display:flex;align-items:center;gap:10px}
+.tpw-num{font-family:var(--font-display);font-size:24px;color:var(--amber);letter-spacing:0.04em;flex-shrink:0}
+.tpw-bar-bg{height:5px;background:var(--bg4);position:relative;overflow:hidden;flex:1}
+.tpw-bar-fg{height:100%;background:linear-gradient(90deg,var(--amberd),var(--amberl));width:8.8%;position:absolute;top:0;left:0}
+.tpw-lab{font-size:6px;color:var(--muted);letter-spacing:0.06em;margin-top:3px}
+.vel-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.vel-big{font-family:var(--font-display);font-size:44px;color:var(--amberl);letter-spacing:0.04em;line-height:1}
+.vel-row{display:flex;gap:18px}
+.vel-item{text-align:center}
+.vel-val{font-family:var(--font-display);font-size:17px;letter-spacing:0.04em}
+.vel-lab{font-size:6px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px}
+.vel-pill{font-size:7px;letter-spacing:0.1em;text-transform:uppercase;padding:3px 12px;border:1px solid #70AD47;color:#70AD47}
+.rev-rows{flex:1;padding:5px 14px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.rev-r{display:flex;align-items:center;gap:7px;padding:4px 7px;background:var(--bg4)}
+.rev-rid{font-size:7px;color:var(--muted);width:20px;flex-shrink:0;font-family:var(--font-display)}
+.rev-rname{font-size:7px;color:var(--cream);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev-rver{font-family:var(--font-display);font-size:11px;width:15px;text-align:center;flex-shrink:0}
+.rev-rprog{width:54px;flex-shrink:0}
+.rev-rprog-bg{height:3px;background:var(--bg3)}
+.rev-rprog-fg{height:100%}
+.rev-rimact{font-size:7px;width:38px;text-align:right;flex-shrink:0;font-family:var(--font-display)}
+.rev-sum{margin:3px 14px 8px;padding:7px 10px;background:rgba(192,0,0,.06);border:1px solid rgba(192,0,0,.2);font-size:7px;color:var(--muted);letter-spacing:0.05em;line-height:1.6}
+.rev-sum strong{color:var(--red)}
+.dash-footer{background:var(--bg);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 24px;height:32px;gap:18px;flex-shrink:0;font-size:7px;color:var(--dim);letter-spacing:0.08em}
+.leg-item{display:flex;align-items:center;gap:5px}
+.leg-dot{width:5px;height:5px;border-radius:50%}
+.scroll-cta{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;z-index:100;cursor:pointer;animation:float 2.4s ease-in-out infinite;text-decoration:none}
+.scroll-cta-label{font-size:8px;color:var(--amber);letter-spacing:0.2em;text-transform:uppercase}
+.scroll-arrow{width:26px;height:26px;border:1px solid var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--amber);font-size:12px}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+.section-divider{height:2px;background:linear-gradient(90deg,transparent,var(--amber),transparent)}
+
+/* SITE NAV */
+nav{position:sticky;top:0;z-index:200;background:rgba(14,12,6,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;height:48px;padding:0 36px;gap:24px}
+.nav-logo{font-family:var(--font-display);font-size:19px;color:var(--amber);letter-spacing:0.18em;text-decoration:none}
+.nav-links{display:flex;gap:20px;margin-left:auto}
+.nav-links a{font-size:8px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--amber)}
+.nav-badge{font-size:7px;background:var(--amberdark);color:var(--amberl);padding:4px 10px;letter-spacing:0.1em;border:1px solid var(--amberd);text-transform:uppercase}
+
+/* SITE SECTIONS */
+section{padding:84px 0 68px;border-bottom:1px solid var(--border2)}
+.container{max-width:1140px;margin:0 auto;padding:0 44px}
+.sec-label{display:flex;align-items:center;gap:10px;font-size:8px;color:var(--muted);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:16px}
+.sec-label::before{content:'';width:26px;height:1px;background:var(--amber)}
+.sec-label span{color:var(--amber)}
+.section-title{font-family:var(--font-display);font-size:clamp(26px,5vw,50px);color:var(--cream);letter-spacing:0.06em;margin-bottom:32px;line-height:1.1}
+.section-title span{color:var(--amber)}
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity .55s ease,transform .55s ease}
+.fade-in.visible{opacity:1;transform:none}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:0;border:none}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 60% 50%,rgba(200,150,62,.05) 0%,transparent 70%)}
+.hero-reel{position:absolute;right:-50px;top:50%;transform:translateY(-50%);width:360px;height:360px;opacity:.06}
+.hero-content{position:relative;z-index:1}
+.hero-tag{display:inline-block;font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--amberl);background:rgba(200,150,62,.07);border:1px solid rgba(200,150,62,.2);padding:5px 14px;margin-bottom:26px}
+.hero-title{font-family:var(--font-display);font-size:clamp(68px,10vw,130px);letter-spacing:0.08em;line-height:.9;color:var(--cream)}
+.hero-title em{color:var(--amber);font-style:normal;display:block}
+.hero-sub{font-size:12px;color:var(--muted);line-height:1.8;max-width:500px;margin:22px 0 32px}
+.ctas{display:flex;gap:10px}
+.btn-pri{font-family:var(--font-mono);font-size:8px;letter-spacing:0.15em;text-transform:uppercase;background:var(--amber);color:var(--bg);padding:12px 26px;text-decoration:none;transition:background .2s;display:inline-block}
+.btn-pri:hover{background:var(--amberl)}
+.btn-sec{font-family:var(--font-mono);font-size:8px;letter-spacing:0.15em;text-transform:uppercase;background:transparent;color:var(--cream);padding:12px 26px;text-decoration:none;border:1px solid var(--border);transition:border-color .2s;display:inline-block}
+.btn-sec:hover{border-color:var(--amber)}
+.hero-stats{display:flex;gap:40px;margin-top:48px;padding-top:32px;border-top:1px solid var(--border);flex-wrap:wrap}
+.hs{display:flex;flex-direction:column;gap:3px}
+.hs-num{font-family:var(--font-display);font-size:30px;color:var(--amber);letter-spacing:0.06em}
+.hs-lab{font-size:7px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase}
+
+/* CARDS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.grid-6{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.card{background:var(--bg2);padding:30px;transition:background .2s}
+.card:hover{background:var(--bg3)}
+.card-num{font-family:var(--font-display);font-size:38px;color:var(--amberdark);letter-spacing:0.04em;margin-bottom:10px}
+.card-title{font-family:var(--font-serif);font-size:17px;color:var(--cream);margin-bottom:9px;line-height:1.3}
+.card-text{font-size:10px;color:var(--muted);line-height:1.85;letter-spacing:0.03em}
+.card-tag{display:inline-block;font-size:7px;letter-spacing:0.1em;text-transform:uppercase;border:1px solid var(--border);color:var(--dim);padding:3px 9px;margin-top:12px}
+.arc-card{background:var(--bg2);padding:22px 18px;border-top:3px solid var(--amberd);transition:border-color .2s,background .2s}
+.arc-card:last-child{border-top-color:var(--amberl);background:var(--bg3)}
+.arc-card:hover{background:var(--bg3);border-top-color:var(--amber)}
+.ac-ch{font-size:7px;color:var(--muted);letter-spacing:0.15em;margin-bottom:7px}
+.ac-title{font-family:var(--font-display);font-size:19px;color:var(--cream);letter-spacing:0.05em;margin-bottom:5px}
+.arc-card:last-child .ac-title{color:var(--amberl)}
+.ac-desc{font-size:9px;color:var(--muted);line-height:1.7}
+.spec-box{background:var(--bg2);padding:26px;display:flex;flex-direction:column;gap:4px}
+.spec-label{font-size:7px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase}
+.spec-val{font-family:var(--font-display);font-size:26px;color:var(--cream);letter-spacing:0.05em}
+.spec-note{font-size:9px;color:var(--dim);margin-top:3px}
+
+/* TEAM */
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.member{background:var(--bg2);padding:20px 22px;display:flex;gap:12px;align-items:flex-start;transition:background .2s}
+.member:hover{background:var(--bg3)}
+.m-av{width:36px;height:36px;background:var(--amberdark);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:15px;color:var(--cream)}
+.m-num{font-size:7px;color:var(--amber);letter-spacing:0.06em;font-family:var(--font-display)}
+.m-name{font-size:11px;color:var(--cream);font-weight:700;letter-spacing:0.04em;margin:2px 0}
+.m-role{font-size:8px;color:var(--muted);letter-spacing:0.04em;line-height:1.5}
+.m-id{font-size:7px;color:var(--dim);margin-top:2px}
+
+/* BUDGET */
+.budget-layout{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.donut-area{position:relative;display:flex;align-items:center;justify-content:center}
+.d-center{position:absolute;text-align:center;pointer-events:none}
+.d-center .big{font-family:var(--font-display);font-size:22px;color:var(--cream);letter-spacing:0.04em}
+.d-center .sm{font-size:7px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-top:2px}
+.bb-row{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid var(--border2)}
+.bb-row:last-child{border-bottom:none}
+.bb-dot{width:7px;height:7px;border-radius:1px;flex-shrink:0}
+.bb-label{font-size:10px;color:var(--muted);flex:1}
+.bb-val{font-family:var(--font-display);font-size:15px;color:var(--cream);letter-spacing:0.04em}
+.bb-pct{font-size:7px;color:var(--dim);margin-left:5px;width:32px;text-align:right}
+.formula-box{margin-top:24px;background:var(--bg2);padding:22px;border-left:3px solid var(--amber)}
+.fb-title{font-size:7px;color:var(--amber);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:10px}
+.fb-line{display:flex;justify-content:space-between;font-size:9px;padding:4px 0;border-bottom:1px solid var(--border2);color:var(--muted)}
+.fb-line:last-child{border-bottom:none;font-weight:700;color:var(--amberl);font-family:var(--font-display);font-size:15px;letter-spacing:0.04em}
+.fb-val{color:var(--cream)}
+
+/* VELOCITY */
+.vel-layout{display:grid;grid-template-columns:1fr 2fr;gap:36px;align-items:start}
+.vel-metrics{display:flex;flex-direction:column;gap:2px}
+.vel-box{background:var(--bg2);padding:20px 22px;display:flex;flex-direction:column;gap:3px}
+.vb-label{font-size:7px;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase}
+.vb-val{font-family:var(--font-display);font-size:34px;letter-spacing:0.04em;line-height:1}
+.vb-note{font-size:8px;color:var(--dim);margin-top:2px}
+.vb-status{display:inline-block;font-size:7px;letter-spacing:0.1em;text-transform:uppercase;padding:3px 11px;border:1px solid;margin-top:4px}
+.on-track{color:#70AD47;border-color:#70AD47}
+.chart-box{background:var(--bg2);padding:26px}
+.chart-box-label{font-size:7px;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:16px}
+
+/* REVISION */
+.rev-layout{display:grid;grid-template-columns:2fr 1fr;gap:36px}
+.rev-tr{display:grid;grid-template-columns:42px 1fr 42px 90px 68px;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border2)}
+.rev-th{font-size:7px;color:var(--dim);letter-spacing:0.12em;text-transform:uppercase;padding-bottom:9px;border-bottom:1px solid var(--border)}
+.rev-id{font-size:8px;color:var(--dim);font-family:var(--font-display)}
+.rev-name-cell{font-size:9px;color:var(--cream)}
+.rev-ver{font-family:var(--font-display);font-size:13px;text-align:center}
+.rev-prog-bg{height:3px;background:var(--bg4);position:relative;overflow:hidden}
+.rev-prog-fg{position:absolute;top:0;left:0;height:100%}
+.rev-imp{font-size:9px;text-align:right;font-family:var(--font-display);letter-spacing:0.04em}
+.rev-sum-box{background:var(--bg2);padding:22px;display:flex;flex-direction:column}
+.rsb-t{font-size:7px;color:var(--amber);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:9px}
+.rsb-stat{display:flex;flex-direction:column;gap:2px;padding:11px 0;border-bottom:1px solid var(--border2)}
+.rsb-stat:last-child{border-bottom:none}
+.rsb-label{font-size:8px;color:var(--muted);letter-spacing:0.04em}
+.rsb-val{font-family:var(--font-display);font-size:21px;letter-spacing:0.04em}
+
+/* HOOK */
+.hook-card{background:var(--bg2);padding:28px 26px;border-left:3px solid var(--amberd);transition:border-left-color .2s,background .2s}
+.hook-card:hover{border-left-color:var(--amber);background:var(--bg3)}
+.hc-label{font-size:7px;color:var(--amber);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:7px}
+.hc-title{font-family:var(--font-serif);font-size:17px;color:var(--cream);margin-bottom:7px;line-height:1.3}
+.hc-desc{font-size:9px;color:var(--muted);line-height:1.8}
+.ref-box{background:var(--bg2);padding:32px;border:1px solid var(--border);display:grid;grid-template-columns:110px 1fr;gap:32px;align-items:center}
+.ref-icon-box{width:72px;height:72px;background:var(--amberdark);display:flex;align-items:center;justify-content:center;font-size:26px}
+.ref-title{font-family:var(--font-display);font-size:22px;color:var(--cream);letter-spacing:0.06em;margin-bottom:3px}
+.ref-artist{font-size:8px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px}
+.ref-pt{font-size:9px;color:var(--muted);padding-left:13px;position:relative;line-height:1.6;margin-bottom:4px}
+.ref-pt::before{content:'--';position:absolute;left:0;color:var(--amber)}
+
+/* CLOSING */
+#closing{min-height:55vh;display:flex;align-items:center;justify-content:center;border:none;text-align:center}
+.closing-q{font-family:var(--font-serif);font-size:clamp(30px,5vw,64px);color:var(--cream);line-height:1.3;max-width:700px;font-style:italic}
+.closing-q em{color:var(--amber);font-style:inherit;display:block}
+.closing-sub{font-size:8px;color:var(--dim);letter-spacing:0.15em;text-transform:uppercase;margin-top:26px}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--amberd)}
+
+@media(max-width:900px){.dash-body{grid-template-columns:200px 1fr 1fr 200px}.grid-2,.budget-layout,.vel-layout,.rev-layout,.ref-box{grid-template-columns:1fr}.team-grid{grid-template-columns:1fr 1fr}.grid-3,.grid-6{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.team-grid,.grid-3,.grid-6{grid-template-columns:1fr}nav{padding:0 18px}.container{padding:0 22px}.dash-header{padding:0 16px;gap:10px}}
+</style>
+</head>
+<body>
+
+<!-- DASHBOARD SECTION -->
+<div id="dashboard-section">
+  <div class="dash-header">
+    <div class="dh-title">OLD <em>TAPE</em></div>
+    <div class="dh-sep"></div>
+    <div class="dh-sub">EXECUTIVE PRODUCTION DASHBOARD<br>Music & Sound Production · Hip Hop MV · Team of 9 · Apr–Jun 2026</div>
+    <div class="dh-right">
+      <div class="dh-kpi"><div class="dh-kpi-val">1,295,967</div><div class="dh-kpi-lab">Client Price (THB)</div></div>
+      <div class="dh-sep"></div>
+      <div class="dh-kpi"><div class="dh-kpi-val">8.8%</div><div class="dh-kpi-lab">Complete</div></div>
+      <div class="dh-sep"></div>
+      <div class="dh-kpi"><div class="dh-kpi-val">W3/12</div><div class="dh-kpi-lab">Week</div></div>
+      <div class="dh-sep"></div>
+      <div class="dh-badge">LIVE TRACKING</div>
+    </div>
+  </div>
+  <div class="dash-body">
+    <!-- LEFT: Donut -->
+    <div class="dash-left">
+      <div class="dl-title">BUDGET BREAKDOWN</div>
+      <div class="donut-wrap">
+        <canvas id="dashDonut" width="180" height="180"></canvas>
+        <div class="donut-center"><div class="big">1.3M</div><div class="sm">THB</div></div>
+      </div>
+      <div class="dash-legend">
+        <div class="dl-item"><div class="dl-dot" style="background:#4472C4"></div><div class="dl-label">Personnel</div><div class="dl-val">651,850</div><div class="dl-pct">50%</div></div>
+        <div class="dl-item"><div class="dl-dot" style="background:#70AD47"></div><div class="dl-label">Technology</div><div class="dl-val">198,717</div><div class="dl-pct">15%</div></div>
+        <div class="dl-item"><div class="dl-dot" style="background:#FFD966"></div><div class="dl-label">Overhead</div><div class="dl-val">66,997</div><div class="dl-pct">5%</div></div>
+        <div class="dl-item"><div class="dl-dot" style="background:#ED7D31"></div><div class="dl-label">Contingency</div><div class="dl-val">91,756</div><div class="dl-pct">7%</div></div>
+        <div class="dl-item"><div class="dl-dot" style="background:#C8963E"></div><div class="dl-label">Profit 20%</div><div class="dl-val">201,864</div><div class="dl-pct">16%</div></div>
+        <div class="dl-item"><div class="dl-dot" style="background:#C00000"></div><div class="dl-label">VAT 7%</div><div class="dl-val">84,783</div><div class="dl-pct">7%</div></div>
+      </div>
+    </div>
+    <!-- SHOTS (col 2-3, row 1) -->
+    <div class="dash-cell" style="grid-column:2/4;grid-row:1">
+      <div class="dc-label">WEIGHTED SHOT PROGRESS IV-A</div>
+      <div class="shot-row">
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:10%;background:#C8963E"></div><div class="shot-seg" style="height:30%;background:#C8963E80"></div><div class="shot-seg" style="height:50%;background:#C8963E40"></div><div class="shot-seg" style="height:10%;background:#C8963E20"></div></div><div class="shot-id">S01</div><div class="shot-pct">60%</div><div class="shot-dot" style="background:#FFD966"></div></div>
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:10%;background:#C8963E"></div><div class="shot-seg" style="height:25%;background:#C8963E60"></div></div><div class="shot-id">S02</div><div class="shot-pct">35%</div><div class="shot-dot" style="background:#FFD966"></div></div>
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:5%;background:#C8963E40"></div></div><div class="shot-id">S03</div><div class="shot-pct">5%</div><div class="shot-dot" style="background:#FFD966"></div></div>
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:100%;background:var(--bg3)"></div></div><div class="shot-id">S04</div><div class="shot-pct">0%</div><div class="shot-dot" style="background:#C00000"></div></div>
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:100%;background:var(--bg3)"></div></div><div class="shot-id">S05</div><div class="shot-pct">0%</div><div class="shot-dot" style="background:#C00000"></div></div>
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:100%;background:var(--bg3)"></div></div><div class="shot-id">S06</div><div class="shot-pct">0%</div><div class="shot-dot" style="background:#C00000"></div></div>
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:100%;background:var(--bg3)"></div></div><div class="shot-id">S07</div><div class="shot-pct">0%</div><div class="shot-dot" style="background:#C00000"></div></div>
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:100%;background:var(--bg3)"></div></div><div class="shot-id">S08</div><div class="shot-pct">0%</div><div class="shot-dot" style="background:#C00000"></div></div>
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:100%;background:var(--bg3)"></div></div><div class="shot-id">S09</div><div class="shot-pct">0%</div><div class="shot-dot" style="background:#C00000"></div></div>
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:100%;background:var(--bg3)"></div></div><div class="shot-id">S10</div><div class="shot-pct">0%</div><div class="shot-dot" style="background:#C00000"></div></div>
+        <div class="shot-col"><div class="shot-bars"><div class="shot-seg" style="height:100%;background:var(--bg3)"></div></div><div class="shot-id">S11</div><div class="shot-pct">0%</div><div class="shot-dot" style="background:#C00000"></div></div>
+      </div>
+      <div class="tpw">
+        <div class="tpw-num">8.8%</div>
+        <div style="flex:1">
+          <div class="tpw-bar-bg"><div class="tpw-bar-fg"></div></div>
+          <div class="tpw-lab">TOTAL WEIGHTED COMPLETE · Rough=10% Primary=50% FX=30% Render=10% · Green=Final Yellow=Revision Red=Not Started</div>
+        </div>
+      </div>
+    </div>
+    <!-- RIGHT: Velocity -->
+    <div class="dash-right">
+      <div class="dl-title">PRODUCTION VELOCITY</div>
+      <div class="dc-label" style="padding:10px 18px 0;margin:0">IV-B SPEED METER</div>
+      <div class="vel-center">
+        <div class="vel-big">1.0</div>
+        <div style="font-size:7px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase">shots / week (actual)</div>
+        <div class="vel-row">
+          <div class="vel-item"><div class="vel-val" style="color:var(--amberl)">1.0</div><div class="vel-lab">Actual</div></div>
+          <div style="width:1px;background:var(--border)"></div>
+          <div class="vel-item"><div class="vel-val" style="color:var(--muted)">0.92</div><div class="vel-lab">Required</div></div>
+          <div style="width:1px;background:var(--border)"></div>
+          <div class="vel-item"><div class="vel-val" style="color:#70AD47">+0.08</div><div class="vel-lab">Variance</div></div>
+        </div>
+        <div class="vel-pill">ON TRACK W3</div>
+      </div>
+      <div style="padding:0 14px 10px"><canvas id="dashVelLine" height="72"></canvas></div>
+    </div>
+    <!-- Team Bar col 2, row 2 -->
+    <div class="dash-cell" style="grid-column:2;grid-row:2">
+      <div class="dc-label">TEAM WORKLOAD</div>
+      <div style="flex:1;padding:2px 6px 2px 0"><canvas id="dashTeamBar" height="180"></canvas></div>
+    </div>
+    <!-- Revision col 3, row 2 -->
+    <div class="dash-cell" style="grid-column:3;grid-row:2">
+      <div class="dc-label">REVISION TRACKER IV-C</div>
+      <div class="rev-rows">
+        <div class="rev-r"><div class="rev-rid">S01</div><div class="rev-rname">Childhood Memory</div><div class="rev-rver" style="color:#70AD47">v2</div><div class="rev-rprog"><div class="rev-rprog-bg"><div class="rev-rprog-fg" style="width:67%;background:#70AD47"></div></div></div><div class="rev-rimact" style="color:#70AD47">0</div></div>
+        <div class="rev-r"><div class="rev-rid">S02</div><div class="rev-rname">Beat Drop Shot</div><div class="rev-rver" style="color:#70AD47">v3</div><div class="rev-rprog"><div class="rev-rprog-bg"><div class="rev-rprog-fg" style="width:100%;background:#70AD47"></div></div></div><div class="rev-rimact" style="color:#70AD47">0</div></div>
+        <div class="rev-r"><div class="rev-rid">S03</div><div class="rev-rname">Verse 1 Perf</div><div class="rev-rver" style="color:#FFD966">v1</div><div class="rev-rprog"><div class="rev-rprog-bg"><div class="rev-rprog-fg" style="width:33%;background:#FFD966"></div></div></div><div class="rev-rimact" style="color:#70AD47">0</div></div>
+        <div class="rev-r"><div class="rev-rid">S04+</div><div class="rev-rname">Remaining 8 Shots</div><div class="rev-rver" style="color:var(--dim)">v1</div><div class="rev-rprog"><div class="rev-rprog-bg"><div class="rev-rprog-fg" style="width:15%;background:var(--dim)"></div></div></div><div class="rev-rimact" style="color:var(--dim)">0</div></div>
+      </div>
+      <div class="rev-sum">Avg: <strong>1.7 ver/shot</strong> Budget: 3.0 &bull; Loss: <strong>0 THB</strong> &bull; Erosion: <strong>0%</strong></div>
+    </div>
+  </div>
+  <div class="dash-footer">
+    <div class="leg-item"><div class="leg-dot" style="background:#4472C4"></div>PRE-PRODUCTION</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#70AD47"></div>PRODUCTION</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#FFD966"></div>POST-PRODUCTION</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#C00000"></div>MILESTONE</div>
+    <div style="margin-left:auto">OLD TAPE &bull; Data from Parts III & IV &bull; Bangkok University 2026</div>
+  </div>
+  <a href="#proposal-nav" class="scroll-cta">
+    <div class="scroll-cta-label">See Full Proposal</div>
+    <div class="scroll-arrow">&#x2193;</div>
+  </a>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- STICKY NAV -->
+<nav id="proposal-nav">
+  <a href="#dashboard-section" class="nav-logo">OLD TAPE</a>
+  <div class="nav-links">
+    <a href="#concept">Concept</a>
+    <a href="#team">Team</a>
+    <a href="#budget">Budget</a>
+    <a href="#tracking">Tracking</a>
+    <a href="#hook">Why Us</a>
+    <a href="#dashboard-section" style="color:var(--amber)">Dashboard</a>
+  </div>
+  <div class="nav-badge">Final Project</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <svg class="hero-reel" viewBox="0 0 400 400"><circle cx="200" cy="200" r="180" fill="none" stroke="#C8963E" stroke-width="1.5" stroke-dasharray="8 6"/><circle cx="200" cy="200" r="130" fill="none" stroke="#C8963E" stroke-width="1" stroke-dasharray="4 8"/><circle cx="200" cy="200" r="80" fill="none" stroke="#C8963E" stroke-width="1.5" stroke-dasharray="12 4"/><circle cx="200" cy="200" r="30" fill="none" stroke="#C8963E" stroke-width="1"/><circle cx="200" cy="200" r="12" fill="rgba(200,150,62,.25)" stroke="none"/></svg>
+  <div class="container">
+    <div class="hero-content fade-in">
+      <div class="hero-tag">Music & Sound Production &bull; Original Music Video &bull; Bangkok University 2026</div>
+      <h1 class="hero-title">OLD<em>TAPE</em></h1>
+      <p class="hero-sub">An autobiographical Hip Hop music video in Old School Boom Bap style. A raw, honest journey from childhood through depression and addiction to finding brotherhood and chasing the dream together.</p>
+      <div class="ctas">
+        <a href="#concept" class="btn-pri">View Proposal</a>
+        <a href="#budget" class="btn-sec">Budget & Tracking</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><div class="hs-num">9</div><div class="hs-lab">Team Members</div></div>
+        <div class="hs"><div class="hs-num">81</div><div class="hs-lab">Production Days</div></div>
+        <div class="hs"><div class="hs-num">6</div><div class="hs-lab">Story Chapters</div></div>
+        <div class="hs"><div class="hs-num">1.3M</div><div class="hs-lab">Total Quote (THB)</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCEPT -->
+<section id="concept">
+  <div class="container">
+    <div class="sec-label"><span>01</span> Creative Concept</div>
+    <h2 class="section-title fade-in">The Story Behind<br><span>the Song</span></h2>
+    <div class="grid-2 fade-in">
+      <div class="card"><div class="card-num">01</div><div class="card-title">Song & Narrative</div><div class="card-text">An original self-written and self-produced Old School Boom Bap track. Every word is lived experience. The song was composed, written, and produced entirely by the team -- no ghost-writing, no fiction.</div><div class="card-tag">Original &bull; Self-Written</div></div>
+      <div class="card"><div class="card-num">02</div><div class="card-title">Visual Mood</div><div class="card-text">Old film aesthetic -- VHS grain, warm sepia tones, retro color grading. The visual style mirrors the concept of looking back. Performance shots intercut with scripted narrative scenes recreating real memories.</div><div class="card-tag">Retro &bull; VHS &bull; Old Film</div></div>
+      <div class="card"><div class="card-num">03</div><div class="card-title">Genre</div><div class="card-text">Old School Boom Bap -- heavy drums, dusty samples, raw lyricism. The genre carries the weight of the story, stripping away commercial polish for emotional rawness and authenticity.</div><div class="card-tag">Hip Hop &bull; Boom Bap</div></div>
+      <div class="card"><div class="card-num">04</div><div class="card-title">Target Audience</div><div class="card-text">18-25 year olds who love authentic Hip Hop. Dreamers who have struggled and kept going. Listeners who want music that feels real -- not curated, not commercial.</div><div class="card-tag">18-25 &bull; Hip Hop Fans</div></div>
+    </div>
+    <div style="margin-top:36px">
+      <div class="sec-label fade-in"><span>Story Arc</span> Six Chapters</div>
+      <div class="grid-6 fade-in">
+        <div class="arc-card"><div class="ac-ch">CH. I</div><div class="ac-title">Childhood</div><div class="ac-desc">Where it all began. The world was simple.</div></div>
+        <div class="arc-card"><div class="ac-ch">CH. II</div><div class="ac-title">High School</div><div class="ac-desc">Growing pains, identity, pressure to fit in.</div></div>
+        <div class="arc-card"><div class="ac-ch">CH. III</div><div class="ac-title">Depression</div><div class="ac-desc">The darkest chapter. Silence.</div></div>
+        <div class="arc-card"><div class="ac-ch">CH. IV</div><div class="ac-title">Addiction</div><div class="ac-desc">Weed and cigarettes as escape.</div></div>
+        <div class="arc-card"><div class="ac-ch">CH. V</div><div class="ac-title">University</div><div class="ac-desc">Finding real friends with the same dream.</div></div>
+        <div class="arc-card"><div class="ac-ch">CH. VI</div><div class="ac-title">Resolution</div><div class="ac-desc">We decide to go. One day we will make it real.</div></div>
+      </div>
+    </div>
+    <div style="margin-top:36px">
+      <div class="sec-label fade-in"><span>Technical Specs</span></div>
+      <div class="grid-3 fade-in">
+        <div class="spec-box"><div class="spec-label">Resolution</div><div class="spec-val">1080p</div><div class="spec-note">Full HD 16:9</div></div>
+        <div class="spec-box"><div class="spec-label">Frame Rate</div><div class="spec-val">24 fps</div><div class="spec-note">Cinematic look</div></div>
+        <div class="spec-box"><div class="spec-label">Platform</div><div class="spec-val">YouTube</div><div class="spec-note">+ Streaming</div></div>
+        <div class="spec-box"><div class="spec-label">Color Grade</div><div class="spec-val">Retro</div><div class="spec-note">VHS Film Grain Sepia</div></div>
+        <div class="spec-box"><div class="spec-label">Final Format</div><div class="spec-val">MV</div><div class="spec-note">Single Music Video</div></div>
+        <div class="spec-box"><div class="spec-label">Sound Design</div><div class="spec-val">Integrated</div><div class="spec-note">Tape Hiss Ambient SFX</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="container">
+    <div class="sec-label"><span>02</span> The Team</div>
+    <h2 class="section-title fade-in">9 Members<br><span>1 Dream</span></h2>
+    <div class="team-grid fade-in">
+      <div class="member"><div class="m-av">1</div><div><div class="m-num">LEAD</div><div class="m-name">&#3603;&#3616;&#3633;&#3607;&#3619; &#3626;&#3640;&#3604;&#3651;&#3592;</div><div class="m-role">Music Composer &bull; Producer &bull; Mix Master</div><div class="m-id">1661300614</div></div></div>
+      <div class="member"><div class="m-av">2</div><div><div class="m-num">RAP</div><div class="m-name">&#3629;&#3608;&#3636;&#3625;&#3606;&#3660; &#3623;&#3591;&#3624;&#3660;&#3629;&#3635;&#3652;&#3614;&#3614;&#3636;&#3626;&#3636;&#3606;</div><div class="m-role">Rapper &bull; Lyricist</div><div class="m-id">1661308948</div></div></div>
+      <div class="member"><div class="m-av">3</div><div><div class="m-num">RAP</div><div class="m-name">&#3626;&#3636;&#3611;&#3611;&#3585;&#3619; &#3649;&#3585;&#3657;&#3623;&#3650;&#3617;&#3619;&#3634;</div><div class="m-role">Rapper &bull; Lyricist</div><div class="m-id">1661302362</div></div></div>
+      <div class="member"><div class="m-av">4</div><div><div class="m-num">DIR</div><div class="m-name">&#3629;&#3633;&#3609;&#3604;&#3634; &#3648;&#3585;&#3637;&#3618;&#3619;&#3605;&#3636;&#3629;&#3635;&#3609;&#3623;&#3618;</div><div class="m-role">MV Director</div><div class="m-id">1661307700</div></div></div>
+      <div class="member"><div class="m-av">5</div><div><div class="m-num">DOP</div><div class="m-name">&#3592;&#3634;&#3619;&#3640;&#3623;&#3633;&#3605;&#3619; &#3594;&#3634;&#3597;&#3626;&#3617;&#3640;&#3627;&#3660;</div><div class="m-role">Cinematographer &bull; DOP</div><div class="m-id">1661309441</div></div></div>
+      <div class="member"><div class="m-av">6</div><div><div class="m-num">EDIT</div><div class="m-name">&#3608;&#3619;&#3619;&#3617;&#3626;&#3619;&#3603;&#3660; &#3629;&#3656;&#3629;&#3609;&#3626;&#3629;&#3634;&#3604;</div><div class="m-role">Video Editor</div><div class="m-id">1661308443</div></div></div>
+      <div class="member"><div class="m-av">7</div><div><div class="m-num">SFX</div><div class="m-name">&#3592;&#3633;&#3585;&#3619;&#3637; &#3594;&#3633;&#3618;&#3648;&#3594;&#3636;&#3604;&#3594;&#3641;</div><div class="m-role">Sound Designer</div><div class="m-id">1661304079</div></div></div>
+      <div class="member"><div class="m-av">8</div><div><div class="m-num">ART</div><div class="m-name">&#3608;&#3609;&#3634;&#3609;&#3633;&#3609;&#3605;&#3660; &#3614;&#3621;&#3588;&#3635;&#3617;&#3634;&#3585;</div><div class="m-role">Art Director</div><div class="m-id">1661304368</div></div></div>
+      <div class="member"><div class="m-av">9</div><div><div class="m-num">CD</div><div class="m-name">&#3604;&#3619;&#3633;&#3609;&#3616;&#3614; &#3617;&#3637;&#3�;&#3609;&#3629;&#3617;</div><div class="m-role">Creative Director &bull; Storyboard</div><div class="m-id">1661308666</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BUDGET -->
+<section id="budget">
+  <div class="container">
+    <div class="sec-label"><span>03</span> Budget & Resources</div>
+    <h2 class="section-title fade-in">Financial<br><span>Breakdown</span></h2>
+    <div class="budget-layout fade-in">
+      <div class="donut-area" style="height:280px">
+        <canvas id="siteDonut" width="260" height="260"></canvas>
+        <div class="d-center"><div class="big">1.3M THB</div><div class="sm">Client Price</div></div>
+      </div>
+      <div>
+        <div class="bb-row"><div class="bb-dot" style="background:#4472C4"></div><div class="bb-label">Personnel (Daily Rate x Days)</div><div class="bb-val">651,850</div><div class="bb-pct">50.3%</div></div>
+        <div class="bb-row"><div class="bb-dot" style="background:#70AD47"></div><div class="bb-label">Technology (Software + Hardware)</div><div class="bb-val">198,717</div><div class="bb-pct">15.3%</div></div>
+        <div class="bb-row"><div class="bb-dot" style="background:#FFD966"></div><div class="bb-label">Overhead (Studio + Utilities)</div><div class="bb-val">66,997</div><div class="bb-pct">5.2%</div></div>
+        <div class="bb-row"><div class="bb-dot" style="background:#ED7D31"></div><div class="bb-label">Contingency 10%</div><div class="bb-val">91,756</div><div class="bb-pct">7.1%</div></div>
+        <div class="bb-row"><div class="bb-dot" style="background:#C8963E"></div><div class="bb-label">Profit Margin 20%</div><div class="bb-val">201,864</div><div class="bb-pct">15.6%</div></div>
+        <div class="bb-row"><div class="bb-dot" style="background:#C00000"></div><div class="bb-label">VAT 7%</div><div class="bb-val">84,783</div><div class="bb-pct">6.5%</div></div>
+        <div class="formula-box">
+          <div class="fb-title">Pricing Formula</div>
+          <div class="fb-line"><span>Sub-Total (Personnel + Tech + Overhead)</span><span class="fb-val">917,564</span></div>
+          <div class="fb-line"><span>+ Contingency 10%</span><span class="fb-val">91,756</span></div>
+          <div class="fb-line"><span>+ Profit Margin 20%</span><span class="fb-val">201,864</span></div>
+          <div class="fb-line"><span>+ VAT 7%</span><span class="fb-val">84,783</span></div>
+          <div class="fb-line"><span>TOTAL CLIENT PRICE (THB)</span><span class="fb-val">1,295,967</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACKING -->
+<section id="tracking">
+  <div class="container">
+    <div class="sec-label"><span>04</span> Production Tracking</div>
+    <h2 class="section-title fade-in">Live<br><span>Progress</span></h2>
+    <div class="vel-layout fade-in" style="margin-bottom:48px">
+      <div class="vel-metrics">
+        <div class="vel-box"><div class="vb-label">Actual Velocity</div><div class="vb-val" style="color:var(--amberl)">1.0</div><div class="vb-note">shots completed this week</div></div>
+        <div class="vel-box"><div class="vb-label">Required Velocity</div><div class="vb-val" style="color:var(--muted)">0.92</div><div class="vb-note">shots/week needed to finish on time</div></div>
+        <div class="vel-box"><div class="vb-label">Variance</div><div class="vb-val" style="color:#70AD47">+0.08</div><div class="vb-note">ahead of target</div><div class="vb-status on-track">ON TRACK W3</div></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-label">VELOCITY TREND 12 WEEKS (Actual vs Required)</div>
+        <canvas id="siteVelLine" height="170"></canvas>
+      </div>
+    </div>
+    <div class="sec-label fade-in"><span>Revision Tracker</span> Part IV-C</div>
+    <div class="rev-layout fade-in">
+      <div>
+        <div class="rev-tr"><div class="rev-th">ID</div><div class="rev-th">Shot</div><div class="rev-th" style="text-align:center">Ver</div><div class="rev-th">Load</div><div class="rev-th" style="text-align:right">Impact</div></div>
+        <div class="rev-tr"><div class="rev-id">S01</div><div class="rev-name-cell">Childhood Memory (VHS)</div><div class="rev-ver" style="color:#70AD47">v2</div><div><div class="rev-prog-bg"><div class="rev-prog-fg" style="width:67%;background:#70AD47"></div></div></div><div class="rev-imp" style="color:#70AD47">0</div></div>
+        <div class="rev-tr"><div class="rev-id">S02</div><div class="rev-name-cell">Beat Drop Tracking Shot</div><div class="rev-ver" style="color:#70AD47">v3</div><div><div class="rev-prog-bg"><div class="rev-prog-fg" style="width:100%;background:#70AD47"></div></div></div><div class="rev-imp" style="color:#70AD47">0</div></div>
+        <div class="rev-tr"><div class="rev-id">S03</div><div class="rev-name-cell">Verse 1 Performance</div><div class="rev-ver" style="color:#FFD966">v1</div><div><div class="rev-prog-bg"><div class="rev-prog-fg" style="width:33%;background:#FFD966"></div></div></div><div class="rev-imp" style="color:#70AD47">0</div></div>
+        <div class="rev-tr"><div class="rev-id">S04-11</div><div class="rev-name-cell">Remaining 8 shots</div><div class="rev-ver" style="color:var(--dim)">v1</div><div><div class="rev-prog-bg"><div class="rev-prog-fg" style="width:15%;background:var(--dim)"></div></div></div><div class="rev-imp" style="color:var(--dim)">0</div></div>
+      </div>
+      <div class="rev-sum-box">
+        <div class="rsb-t">Analysis</div>
+        <div class="rsb-stat"><div class="rsb-label">Avg. Revision Rate</div><div class="rsb-val" style="color:var(--cream)">1.7<span style="font-size:10px;color:var(--muted)"> ver/shot</span></div></div>
+        <div class="rsb-stat"><div class="rsb-label">Budgeted Rate</div><div class="rsb-val" style="color:var(--muted)">3.0</div></div>
+        <div class="rsb-stat"><div class="rsb-label">Total Financial Loss</div><div class="rsb-val" style="color:#70AD47">0 THB</div></div>
+        <div class="rsb-stat"><div class="rsb-label">Profit Erosion</div><div class="rsb-val" style="color:#70AD47">0.0%</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOOK -->
+<section id="hook">
+  <div class="container">
+    <div class="sec-label"><span>05</span> The Hook</div>
+    <h2 class="section-title fade-in">Why Choose<br><span>Old Tape?</span></h2>
+    <div class="grid-3 fade-in" style="gap:2px">
+      <div class="hook-card"><div class="hc-label">100% Original</div><div class="hc-title">Self-written, self-produced</div><div class="hc-desc">Every word is lived experience. No ghost-writing, no templates -- completely authentic from start to finish.</div></div>
+      <div class="hook-card"><div class="hc-label">Authentic Story</div><div class="hc-title">Real journey from birth to now</div><div class="hc-desc">The kind of honesty audiences connect with. It is not a character or persona -- it is the actual person standing before you.</div></div>
+      <div class="hook-card"><div class="hc-label">Cohesive Vision</div><div class="hc-title">Sound + visuals as one piece</div><div class="hc-desc">Every decision -- Boom Bap beat, VHS grading, narrative chapters -- designed together as one unified cinematic experience.</div></div>
+      <div class="hook-card"><div class="hc-label">Sound Design Edge</div><div class="hc-title">SFX integrated into the MV</div><div class="hc-desc">Ambient sounds, tape hiss, and environmental audio deepen immersion far beyond a standard music video.</div></div>
+      <div class="hook-card"><div class="hc-label">Retro Aesthetic</div><div class="hc-title">Nothing feels generic</div><div class="hc-desc">Old film look chosen because the song is literally about looking back. Visual language reinforces emotional message at every frame.</div></div>
+      <div class="hook-card"><div class="hc-label">Real Brotherhood</div><div class="hc-title">9 people who share the dream</div><div class="hc-desc">The team is not just executing a brief -- they ARE the story. The song is about finding these people. This video is the proof.</div></div>
+    </div>
+    <div style="margin-top:36px" class="fade-in">
+      <div class="sec-label"><span>Reference</span></div>
+      <div class="ref-box">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+          <div class="ref-icon-box">&#9654;</div>
+          <a href="https://www.youtube.com/watch?v=S9bCLPwzSC0" target="_blank" style="font-size:7px;color:var(--amber);text-decoration:none;text-align:center;letter-spacing:0.05em">youtube.com/watch?v=S9bCLPwzSC0</a>
+        </div>
+        <div>
+          <div class="ref-title">Eminem -- Mockingbird</div>
+          <div class="ref-artist">Referenced for narrative + production approach</div>
+          <div class="ref-pt">Personal autobiographical storytelling structure</div>
+          <div class="ref-pt">Emotional narrative pacing matched to the beat</div>
+          <div class="ref-pt">Performance shots intercut with scripted life scenes</div>
+          <div class="ref-pt">Raw lyrical honesty -- the artist real voice, no filters</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<section id="closing">
+  <div class="container">
+    <div class="closing-q fade-in">"One day we're gonna<em>make it real."</em></div>
+    <div class="closing-sub fade-in">OLD TAPE &bull; Music & Sound Production &bull; Bangkok University &bull; 2026</div>
+  </div>
+</section>
+
+<script>
+// Fade on scroll
+const obs = new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})},{threshold:0.08});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+
+Chart.defaults.color='#8A8070';
+Chart.defaults.font.family="'Courier Prime', monospace";
+Chart.defaults.font.size=8;
+
+const DONUT={
+  labels:['Personnel','Technology','Overhead','Contingency','Profit','VAT'],
+  datasets:[{data:[651850,198717,66997,91756,201864,84783],backgroundColor:['#4472C4','#70AD47','#FFD966','#ED7D31','#C8963E','#C00000'],borderColor:'#1C1A10',borderWidth:3,hoverOffset:8}]
+};
+const DONUT_OPT={cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.raw.toLocaleString()} THB`}}},animation:{animateRotate:true,duration:1200}};
+new Chart(document.getElementById('dashDonut'),{type:'doughnut',data:DONUT,options:DONUT_OPT});
+new Chart(document.getElementById('siteDonut'),{type:'doughnut',data:DONUT,options:DONUT_OPT});
+
+const VEL_DATA={
+  labels:['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'],
+  datasets:[
+    {label:'Actual',data:[0,1,1,null,null,null,null,null,null,null,null,null],borderColor:'#E8B84B',backgroundColor:'rgba(232,184,75,.08)',borderWidth:2,pointBackgroundColor:'#E8B84B',pointRadius:4,tension:.3,spanGaps:false,fill:true},
+    {label:'Required',data:Array(12).fill(0.92),borderColor:'#5A5448',borderWidth:1.5,borderDash:[4,4],pointRadius:0,tension:0}
+  ]
+};
+const VEL_OPT={plugins:{legend:{display:true,labels:{color:'#8A8070',boxWidth:12,font:{size:8}}}},scales:{x:{grid:{color:'#2E2A17'},ticks:{color:'#5A5448'},border:{color:'#3A3420'}},y:{grid:{color:'#2E2A17'},ticks:{color:'#5A5448'},border:{color:'#3A3420'},min:0,max:2.5}},animation:{duration:1000}};
+new Chart(document.getElementById('dashVelLine'),{type:'line',data:VEL_DATA,options:{...VEL_OPT,plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('siteVelLine'),{type:'line',data:VEL_DATA,options:VEL_OPT});
+
+new Chart(document.getElementById('dashTeamBar'),{
+  type:'bar',
+  data:{labels:['Naphat','Athit','Sippakorn','Anda','Jaruwatr','Thammasorn','Jakri','Thananan','Daranphop'],datasets:[{label:'Days',data:[60,20,20,40,15,30,25,28,35],backgroundColor:['#C8963E','#4472C4','#4472C4','#70AD47','#70AD47','#FFD966','#FFD966','#ED7D31','#ED7D31'],borderColor:'#0E0C06',borderWidth:1}]},
+  options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.raw} days`}}},scales:{x:{grid:{color:'#2E2A17'},ticks:{color:'#8A8070'},border:{color:'#3A3420'},max:70},y:{grid:{display:false},ticks:{color:'#F2E2BC',font:{size:7}},border:{color:'#3A3420'}}},animation:{duration:800}}
+});
+</script>
+</body>
+</html>
